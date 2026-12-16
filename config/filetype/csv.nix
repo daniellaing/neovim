@@ -1,7 +1,0 @@
-{
-  plugins = {
-    csvview = {
-      enable = true;
-    };
-  };
-}
