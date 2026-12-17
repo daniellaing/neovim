@@ -1,5 +1,22 @@
-{ inputs, ... }: {
-  options = { };
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
+{
+  options = {
+    configurations = lib.mkOption {
+      type = lib.types.lazyAttrsOf lib.types.deferredModule;
+      description = "Set of neovim configurations";
+      apply = lib.mapAttrs (
+        name: module: {
+          key = "configuration:${name}";
+          imports = [ module ];
+        }
+      );
+    };
+  };
 
   config = {
     flake-file.inputs.nixvim = {
@@ -7,13 +24,16 @@
     };
 
     perSystem = { system, ... }: {
-      packages.neovim =
+      packages = lib.mapAttrs (
+        name: cfg:
         (inputs.nixvim.lib.evalNixvim {
           inherit system;
           modules = [
+            cfg
             { nixpkgs.source = inputs.nixpkgs; }
           ];
-        }).config.build.package;
+        }).config.build.package
+      ) config.configurations;
     };
   };
 }
