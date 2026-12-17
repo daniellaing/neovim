@@ -16,6 +16,17 @@
         }
       );
     };
+
+    modules = lib.mkOption {
+      type = lib.types.lazyAttrsOf lib.types.deferredModule;
+      description = "Set of reusable neovim configuration modules";
+      apply = lib.mapAttrs (
+        name: module: {
+          key = "modules:${name}";
+          imports = [ module ];
+        }
+      );
+    };
   };
 
   config = {
