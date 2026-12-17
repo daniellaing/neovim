@@ -4,6 +4,9 @@
   lib,
   ...
 }:
+let
+  nixvimLib = inputs.nixvim.lib.nixvim.modules;
+in
 {
   options = {
     configurations = lib.mkOption {
@@ -34,17 +37,25 @@
       url = "github:nix-community/nixvim";
     };
 
-    perSystem = { system, ... }: {
-      packages = lib.mapAttrs (
-        name: cfg:
-        (inputs.nixvim.lib.evalNixvim {
-          inherit system;
-          modules = [
-            cfg
-            { nixpkgs.source = inputs.nixpkgs; }
-          ];
-        }).config.build.package
-      ) config.configurations;
-    };
+    perSystem =
+      { system, ... }:
+      let
+        mkConfigsWith =
+          f:
+          lib.mapAttrs (
+            name: cfg:
+            f {
+              inherit system;
+              modules = [
+                cfg
+                { nixpkgs.source = inputs.nixpkgs; }
+              ];
+            }
+          ) config.configurations;
+      in
+      {
+        packages = mkConfigsWith nixvimLib.buildNixvimWith;
+        checks = mkConfigsWith nixvimLib.testNixvimWith;
+      };
   };
 }
