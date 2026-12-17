@@ -10,7 +10,9 @@
       packages.neovim =
         (inputs.nixvim.lib.evalNixvim {
           inherit system;
-          modules = [ ];
+          modules = [
+            { nixpkgs.source = inputs.nixpkgs; }
+          ];
         }).config.build.package;
     };
   };
